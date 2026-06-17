@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Clase 13 – Probabilidad y Teorema de Bayes</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+  <style>
+    :root{
+      --iudy-blue:#0B2E4A;
+      --iudy-gold:#D89B28;
+      --soft-blue:#EAF4FF;
+      --soft-gold:#FFF4DC;
+      --soft-green:#EAF8EF;
+      --soft-red:#FFF0F0;
+      --text:#17212B;
+    }
+    .reveal{font-family: Arial, Helvetica, sans-serif; color:var(--text);}
+    .reveal h1,.reveal h2,.reveal h3{color:var(--iudy-blue); font-weight:800; letter-spacing:-.02em;}
+    .reveal h1{font-size:2.25em}.reveal h2{font-size:1.55em}.reveal h3{font-size:1.1em}
+    .reveal p,.reveal li{font-size:.72em; line-height:1.35;}
+    .reveal small{font-size:.48em;}
+    .tag{display:inline-block; padding:.18em .55em; border-radius:999px; background:var(--soft-gold); color:#7a4b00; font-weight:700; font-size:.5em;}
+    .box{border-left:8px solid var(--iudy-gold); background:#fff; box-shadow:0 8px 24px rgba(11,46,74,.10); border-radius:18px; padding:18px 24px; margin:12px 0; text-align:left;}
+    .bluebox{background:var(--soft-blue); border-left-color:var(--iudy-blue)}
+    .greenbox{background:var(--soft-green); border-left-color:#268553}
+    .redbox{background:var(--soft-red); border-left-color:#A73535}
+    .goldbox{background:var(--soft-gold); border-left-color:var(--iudy-gold)}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch;}
+    .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:stretch;}
+    .card{background:#fff; border:1px solid rgba(11,46,74,.12); box-shadow:0 4px 18px rgba(11,46,74,.08); border-radius:18px; padding:18px; text-align:left;}
+    .card h3{margin-top:0; color:var(--iudy-blue)}
+    .formula{font-size:1.05em!important; font-weight:800; text-align:center; background:var(--soft-blue); border:2px solid rgba(11,46,74,.12); border-radius:16px; padding:14px; color:var(--iudy-blue)}
+    .muted{color:#5c6b76}.center{text-align:center}.left{text-align:left}.gold{color:var(--iudy-gold); font-weight:800}.blue{color:var(--iudy-blue); font-weight:800}
+    table{font-size:.56em!important; border-collapse:collapse!important; width:100%;}
+    th{background:var(--iudy-blue); color:#fff!important; font-weight:800!important;}
+    td,th{border:1px solid #d7dee7!important; padding:8px!important;}
+    tr:nth-child(even) td{background:#f8fbff;}
+    pre{font-size:.48em!important; border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,.12)!important;}
+    code{font-family:Consolas, Monaco, monospace!important;}
+    .footer{position:absolute; bottom:12px; left:32px; font-size:.34em; color:#789;}
+    .big-number{font-size:2.0em; color:var(--iudy-gold); font-weight:900;}
+    .step{display:flex; gap:14px; align-items:flex-start; margin:10px 0;}
+    .step .n{background:var(--iudy-blue); color:white; min-width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.55em;}
+    .step .t{font-size:.72em; line-height:1.32; text-align:left;}
+    .task{background:#0B2E4A; color:white; border-radius:18px; padding:18px 22px; text-align:left;}
+    .task h3{color:#fff}.task p,.task li{color:#fff}
+    .kicker{font-size:.55em!important; color:var(--iudy-gold); text-transform:uppercase; letter-spacing:.08em; font-weight:900;}
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section data-background-gradient="linear-gradient(135deg, #ffffff 0%, #eaf4ff 65%, #fff4dc 100%)">
+  <p class="kicker">Introducción a la Inteligencia Artificial</p>
+  <h1>Clase 13<br>Probabilidad y Teorema de Bayes</h1>
+  <h3>Clasificación bayesiana aplicada a IA</h3>
+  <p class="tag">Modalidad en línea · Taller práctico</p>
+  <aside class="notes">Apertura: explicar que esta clase conecta representación del conocimiento con toma de decisiones bajo incertidumbre.</aside>
+</section>
+
+<section>
+  <h2>Propósito de la sesión</h2>
+  <div class="box bluebox">
+    <p>Al finalizar la clase, el estudiante aplicará probabilidad básica y el Teorema de Bayes para resolver problemas sencillos de clasificación utilizados en Inteligencia Artificial.</p>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Comprender</h3><p>Qué es probabilidad y por qué importa en IA.</p></div>
+    <div class="card"><h3>Calcular</h3><p>Probabilidades condicionales y posteriores.</p></div>
+    <div class="card"><h3>Clasificar</h3><p>Tomar decisiones usando evidencia.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Ruta de la clase en línea</h2>
+  <table>
+    <tr><th>Momento</th><th>Tiempo</th><th>Actividad</th></tr>
+    <tr><td>Activación</td><td>10 min</td><td>Mini reto: ¿spam o no spam?</td></tr>
+    <tr><td>Teoría aplicada</td><td>25 min</td><td>Probabilidad, condicional y Bayes</td></tr>
+    <tr><td>Ejemplos resueltos</td><td>25 min</td><td>Clasificación bayesiana paso a paso</td></tr>
+    <tr><td>Práctica guiada</td><td>30 min</td><td>Ejercicios por equipos / salas</td></tr>
+    <tr><td>Cierre</td><td>10 min</td><td>Validación de respuestas y reflexión</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Actividad inicial: ¿Spam o no spam?</h2>
+  <div class="task">
+    <h3>Instrucciones</h3>
+    <p>Individualmente, decide si el mensaje parece <b>SPAM</b> o <b>NO SPAM</b>. No calcules todavía, solo usa intuición.</p>
+  </div>
+  <div class="box goldbox">
+    <p><b>Mensaje:</b> “Felicidades, ganaste un premio. Haz clic aquí para reclamar tu regalo gratis.”</p>
+  </div>
+  <p class="muted">Pregunta: ¿qué palabras influyeron en tu decisión?</p>
+</section>
+
+<section>
+  <h2>¿Por qué probabilidad en IA?</h2>
+  <div class="box bluebox">
+    <p>Muchos sistemas de IA no trabajan con certezas absolutas. Trabajan con <b>incertidumbre</b>.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>No siempre sabemos...</h3><ul><li>si un correo es spam</li><li>si un paciente tiene una enfermedad</li><li>si un alumno reprobará</li><li>si un usuario comprará un producto</li></ul></div>
+    <div class="card"><h3>La IA estima...</h3><ul><li>probabilidad de spam</li><li>probabilidad de diagnóstico</li><li>probabilidad de riesgo académico</li><li>probabilidad de compra</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Probabilidad básica</h2>
+  <div class="box">
+    <p>La probabilidad mide qué tan posible es que ocurra un evento.</p>
+  </div>
+  <p class="formula">P(Evento) = casos favorables / casos posibles</p>
+  <div class="grid2">
+    <div class="card"><h3>Ejemplo</h3><p>Si una bolsa tiene 10 correos y 4 son spam:</p><p class="center"><b>P(Spam) = 4/10 = 0.40 = 40%</b></p></div>
+    <div class="card"><h3>Interpretación</h3><p>Antes de leer un correo nuevo, hay una probabilidad base del 40% de que sea spam.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Eventos</h2>
+  <div class="grid3">
+    <div class="card"><h3>Evento A</h3><p>“El correo es spam”.</p></div>
+    <div class="card"><h3>Evento B</h3><p>“El correo contiene la palabra gratis”.</p></div>
+    <div class="card"><h3>Evento C</h3><p>“El alumno tiene más de 5 faltas”.</p></div>
+  </div>
+  <div class="box goldbox">
+    <p>En IA, los eventos suelen representar características observables: palabras, síntomas, clics, calificaciones, compras, rutas, errores o comportamientos.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Probabilidad complementaria</h2>
+  <p class="formula">P(No A) = 1 − P(A)</p>
+  <div class="box bluebox">
+    <p>Si P(Spam) = 0.40, entonces:</p>
+    <p class="center"><b>P(No Spam) = 1 − 0.40 = 0.60 = 60%</b></p>
+  </div>
+  <p>Esto permite comparar clases: spam vs no spam, enfermo vs sano, riesgo vs no riesgo.</p>
+</section>
+
+<section>
+  <h2>Probabilidad condicional</h2>
+  <div class="box">
+    <p>La probabilidad condicional responde:</p>
+    <p class="center"><b>¿Qué tan probable es A si ya sabemos que ocurrió B?</b></p>
+  </div>
+  <p class="formula">P(A | B)</p>
+  <p class="center">Se lee: “probabilidad de A dado B”.</p>
+</section>
+
+<section>
+  <h2>Ejemplo de probabilidad condicional</h2>
+  <div class="box goldbox">
+    <p>Queremos saber:</p>
+    <p class="center"><b>P(Spam | contiene “gratis”)</b></p>
+  </div>
+  <p>Es decir:</p>
+  <p class="center">“Si el correo contiene la palabra <b>gratis</b>, ¿qué probabilidad hay de que sea spam?”</p>
+  <div class="box bluebox"><p>Esto ya se parece a una decisión de IA.</p></div>
+</section>
+
+<section>
+  <h2>Bayes: idea central</h2>
+  <div class="box bluebox">
+    <p>El Teorema de Bayes permite actualizar una creencia inicial cuando aparece nueva evidencia.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Antes</h3><p>Creo que un correo tiene 40% de probabilidad de ser spam.</p></div>
+    <div class="card"><h3>Después</h3><p>Veo que contiene “gratis” y actualizo la probabilidad.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Fórmula del Teorema de Bayes</h2>
+  <p class="formula">P(A | B) = [P(B | A) · P(A)] / P(B)</p>
+  <div class="grid2">
+    <div class="card"><h3>A</h3><p>Hipótesis o clase que queremos comprobar.<br><b>Ejemplo:</b> Spam.</p></div>
+    <div class="card"><h3>B</h3><p>Evidencia observada.<br><b>Ejemplo:</b> contiene “gratis”.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Traducción de la fórmula</h2>
+  <table>
+    <tr><th>Elemento</th><th>Significado</th><th>Ejemplo</th></tr>
+    <tr><td>P(A)</td><td>Probabilidad previa</td><td>Probabilidad de que un correo sea spam antes de leerlo</td></tr>
+    <tr><td>P(B|A)</td><td>Probabilidad de la evidencia si la hipótesis es cierta</td><td>Probabilidad de ver “gratis” si el correo es spam</td></tr>
+    <tr><td>P(B)</td><td>Probabilidad total de la evidencia</td><td>Probabilidad general de ver “gratis”</td></tr>
+    <tr><td>P(A|B)</td><td>Probabilidad posterior</td><td>Probabilidad de spam después de ver “gratis”</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Clasificación bayesiana</h2>
+  <div class="box bluebox">
+    <p>Clasificar significa asignar un caso a una categoría usando evidencia.</p>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Correo</h3><p>Spam / No spam</p></div>
+    <div class="card"><h3>Paciente</h3><p>Riesgo alto / bajo</p></div>
+    <div class="card"><h3>Alumno</h3><p>En riesgo / estable</p></div>
+  </div>
+  <p class="muted">Bayes permite elegir la clase más probable.</p>
+</section>
+
+<section>
+  <h2>Ejemplo resuelto 1: filtro de spam</h2>
+  <div class="box goldbox">
+    <p>Queremos calcular:</p>
+    <p class="formula">P(Spam | “gratis”)</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Valor</th></tr>
+    <tr><td>P(Spam)</td><td>0.40</td></tr>
+    <tr><td>P(No Spam)</td><td>0.60</td></tr>
+    <tr><td>P(“gratis” | Spam)</td><td>0.70</td></tr>
+    <tr><td>P(“gratis” | No Spam)</td><td>0.10</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Paso 1: calcular P(“gratis”)</h2>
+  <div class="box bluebox">
+    <p>La palabra “gratis” puede aparecer tanto en correos spam como en correos no spam.</p>
+  </div>
+  <p class="formula">P(gratis) = P(gratis|Spam)P(Spam) + P(gratis|NoSpam)P(NoSpam)</p>
+  <p class="formula">P(gratis) = (0.70)(0.40) + (0.10)(0.60)</p>
+  <p class="formula">P(gratis) = 0.28 + 0.06 = 0.34</p>
+</section>
+
+<section>
+  <h2>Paso 2: aplicar Bayes</h2>
+  <p class="formula">P(Spam | gratis) = [P(gratis | Spam) · P(Spam)] / P(gratis)</p>
+  <p class="formula">P(Spam | gratis) = [(0.70)(0.40)] / 0.34</p>
+  <p class="formula">P(Spam | gratis) = 0.28 / 0.34 = 0.8235</p>
+  <div class="box greenbox"><p><b>Resultado:</b> si el correo contiene “gratis”, hay aproximadamente <b>82.35%</b> de probabilidad de que sea spam.</p></div>
+</section>
+
+<section>
+  <h2>Interpretación del ejemplo</h2>
+  <div class="grid2">
+    <div class="card"><h3>Antes de leer</h3><p>P(Spam) = 40%</p><p>Creencia inicial.</p></div>
+    <div class="card"><h3>Después de ver “gratis”</h3><p>P(Spam | gratis) = 82.35%</p><p>Creencia actualizada.</p></div>
+  </div>
+  <div class="box goldbox"><p>La evidencia cambió la decisión. Esto es razonamiento probabilístico.</p></div>
+</section>
+
+<section>
+  <h2>Ejemplo resuelto 2: diagnóstico médico</h2>
+  <div class="box goldbox">
+    <p>Una enfermedad afecta al 2% de la población. Una prueba detecta correctamente la enfermedad el 95% de las veces. También da falso positivo en 5% de personas sanas.</p>
+    <p><b>Pregunta:</b> Si la prueba sale positiva, ¿cuál es la probabilidad real de tener la enfermedad?</p>
+  </div>
+</section>
+
+<section>
+  <h2>Datos del problema</h2>
+  <table>
+    <tr><th>Elemento</th><th>Valor</th><th>Significado</th></tr>
+    <tr><td>P(Enfermedad)</td><td>0.02</td><td>Probabilidad previa</td></tr>
+    <tr><td>P(No enfermedad)</td><td>0.98</td><td>Complemento</td></tr>
+    <tr><td>P(Positivo | Enfermedad)</td><td>0.95</td><td>Sensibilidad</td></tr>
+    <tr><td>P(Positivo | No enfermedad)</td><td>0.05</td><td>Falso positivo</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Paso 1: calcular P(Positivo)</h2>
+  <p class="formula">P(Positivo) = P(Positivo|Enfermedad)P(Enfermedad) + P(Positivo|NoEnfermedad)P(NoEnfermedad)</p>
+  <p class="formula">P(Positivo) = (0.95)(0.02) + (0.05)(0.98)</p>
+  <p class="formula">P(Positivo) = 0.019 + 0.049 = 0.068</p>
+</section>
+
+<section>
+  <h2>Paso 2: aplicar Bayes</h2>
+  <p class="formula">P(Enfermedad | Positivo) = [(0.95)(0.02)] / 0.068</p>
+  <p class="formula">P(Enfermedad | Positivo) = 0.019 / 0.068 = 0.2794</p>
+  <div class="box greenbox"><p><b>Resultado:</b> la probabilidad real de tener la enfermedad, dado un positivo, es aproximadamente <b>27.94%</b>.</p></div>
+</section>
+
+<section>
+  <h2>¿Por qué no es 95%?</h2>
+  <div class="box redbox">
+    <p>Porque la enfermedad es poco frecuente. Aunque la prueba sea buena, los falsos positivos pesan mucho cuando la probabilidad inicial es baja.</p>
+  </div>
+  <div class="box bluebox">
+    <p>Esto muestra por qué Bayes es importante para IA: evita decisiones impulsivas con evidencia incompleta.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Ejemplo resuelto 3: alumno en riesgo académico</h2>
+  <div class="box goldbox">
+    <p>Una universidad quiere clasificar alumnos en <b>Riesgo</b> o <b>No riesgo</b> usando la evidencia: “faltas altas”.</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Valor</th></tr>
+    <tr><td>P(Riesgo)</td><td>0.30</td></tr>
+    <tr><td>P(No riesgo)</td><td>0.70</td></tr>
+    <tr><td>P(Faltas altas | Riesgo)</td><td>0.80</td></tr>
+    <tr><td>P(Faltas altas | No riesgo)</td><td>0.20</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Resolución: alumno en riesgo</h2>
+  <p class="formula">P(Faltas altas) = (0.80)(0.30) + (0.20)(0.70)</p>
+  <p class="formula">P(Faltas altas) = 0.24 + 0.14 = 0.38</p>
+  <p class="formula">P(Riesgo | Faltas altas) = [(0.80)(0.30)] / 0.38</p>
+  <p class="formula">P(Riesgo | Faltas altas) = 0.24 / 0.38 = 0.6316</p>
+  <div class="box greenbox"><p><b>Resultado:</b> si un alumno tiene faltas altas, la probabilidad de riesgo académico es <b>63.16%</b>.</p></div>
+</section>
+
+<section>
+  <h2>Naive Bayes: varias evidencias</h2>
+  <div class="box bluebox">
+    <p>En clasificación real, normalmente tenemos varias evidencias: palabras, síntomas, hábitos, calificaciones, clics o compras.</p>
+  </div>
+  <p>Naive Bayes asume, de forma simplificada, que las evidencias son independientes entre sí.</p>
+  <p class="formula">P(Clase | evidencias) ∝ P(Clase) · P(e1|Clase) · P(e2|Clase) · ...</p>
+</section>
+
+<section>
+  <h2>Ejemplo resuelto 4: Naive Bayes simple</h2>
+  <div class="box goldbox">
+    <p>Clasificar un correo que contiene dos palabras: <b>gratis</b> y <b>premio</b>.</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Spam</th><th>No Spam</th></tr>
+    <tr><td>P(Clase)</td><td>0.40</td><td>0.60</td></tr>
+    <tr><td>P(gratis | Clase)</td><td>0.70</td><td>0.10</td></tr>
+    <tr><td>P(premio | Clase)</td><td>0.60</td><td>0.05</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Calcular puntaje por clase</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Spam</h3>
+      <p class="formula">0.40 · 0.70 · 0.60 = 0.168</p>
+    </div>
+    <div class="card">
+      <h3>No Spam</h3>
+      <p class="formula">0.60 · 0.10 · 0.05 = 0.003</p>
+    </div>
+  </div>
+  <div class="box greenbox"><p>Como 0.168 > 0.003, el correo se clasifica como <b>SPAM</b>.</p></div>
+</section>
+
+<section>
+  <h2>Normalización opcional</h2>
+  <p>Si queremos convertir los puntajes en probabilidad:</p>
+  <p class="formula">Total = 0.168 + 0.003 = 0.171</p>
+  <p class="formula">P(Spam | gratis, premio) = 0.168 / 0.171 = 0.9825</p>
+  <p class="formula">P(NoSpam | gratis, premio) = 0.003 / 0.171 = 0.0175</p>
+  <div class="box greenbox"><p><b>Resultado:</b> probabilidad aproximada de spam: <b>98.25%</b>.</p></div>
+</section>
+
+<section>
+  <h2>Aplicaciones en IA</h2>
+  <div class="grid2">
+    <div class="card"><h3>Clasificación de texto</h3><p>Spam, sentimiento, temas, intención del usuario.</p></div>
+    <div class="card"><h3>Diagnóstico</h3><p>Riesgo médico, falla técnica, anomalías.</p></div>
+    <div class="card"><h3>Educación</h3><p>Alumnos en riesgo, recomendación de apoyo.</p></div>
+    <div class="card"><h3>Ciberseguridad</h3><p>Detección de accesos sospechosos o fraude.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Actividad práctica en línea</h2>
+  <div class="task">
+    <h3>Trabajo por equipos</h3>
+    <p>Usen calculadora, hoja de cálculo o Python. Pueden apoyarse en un LLM, pero deben entregar el procedimiento, no solo la respuesta.</p>
+  </div>
+  <div class="box goldbox">
+    <p><b>Entregable:</b> una imagen, PDF o documento breve con datos, fórmula, sustitución, resultado e interpretación.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Ejercicio 1 para resolver: spam</h2>
+  <div class="box bluebox">
+    <p>Un sistema analiza si un correo es spam cuando contiene la palabra <b>“oferta”</b>.</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Valor</th></tr>
+    <tr><td>P(Spam)</td><td>0.35</td></tr>
+    <tr><td>P(No Spam)</td><td>0.65</td></tr>
+    <tr><td>P(oferta | Spam)</td><td>0.75</td></tr>
+    <tr><td>P(oferta | No Spam)</td><td>0.15</td></tr>
+  </table>
+  <p><b>Pregunta:</b> ¿Cuál es P(Spam | oferta)?</p>
+</section>
+
+<section>
+  <h2>Ejercicio 2 para resolver: riesgo académico</h2>
+  <div class="box bluebox">
+    <p>Una IA universitaria clasifica si un alumno está en riesgo cuando tiene <b>promedio bajo</b>.</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Valor</th></tr>
+    <tr><td>P(Riesgo)</td><td>0.25</td></tr>
+    <tr><td>P(No riesgo)</td><td>0.75</td></tr>
+    <tr><td>P(Promedio bajo | Riesgo)</td><td>0.85</td></tr>
+    <tr><td>P(Promedio bajo | No riesgo)</td><td>0.20</td></tr>
+  </table>
+  <p><b>Pregunta:</b> ¿Cuál es P(Riesgo | Promedio bajo)?</p>
+</section>
+
+<section>
+  <h2>Ejercicio 3 para resolver: diagnóstico</h2>
+  <div class="box bluebox">
+    <p>Una enfermedad tiene una prevalencia del 10%. Una prueba da positivo en 90% de enfermos y falso positivo en 20% de sanos.</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Valor</th></tr>
+    <tr><td>P(Enfermedad)</td><td>0.10</td></tr>
+    <tr><td>P(No enfermedad)</td><td>0.90</td></tr>
+    <tr><td>P(Positivo | Enfermedad)</td><td>0.90</td></tr>
+    <tr><td>P(Positivo | No enfermedad)</td><td>0.20</td></tr>
+  </table>
+  <p><b>Pregunta:</b> ¿Cuál es P(Enfermedad | Positivo)?</p>
+</section>
+
+<section>
+  <h2>Ejercicio 4 para resolver: Naive Bayes</h2>
+  <div class="box bluebox">
+    <p>Clasificar un mensaje que contiene las palabras <b>urgente</b> y <b>pago</b>.</p>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>Fraude</th><th>No fraude</th></tr>
+    <tr><td>P(Clase)</td><td>0.20</td><td>0.80</td></tr>
+    <tr><td>P(urgente | Clase)</td><td>0.70</td><td>0.10</td></tr>
+    <tr><td>P(pago | Clase)</td><td>0.60</td><td>0.20</td></tr>
+  </table>
+  <p><b>Pregunta:</b> ¿Se clasifica como fraude o no fraude? Calculen puntajes y normalicen.</p>
+</section>
+
+<section>
+  <h2>Plantilla para resolver cualquier ejercicio</h2>
+  <div class="step"><div class="n">1</div><div class="t"><b>Identifica la clase:</b> Spam, enfermedad, riesgo, fraude, etc.</div></div>
+  <div class="step"><div class="n">2</div><div class="t"><b>Identifica la evidencia:</b> palabra, síntoma, calificación, comportamiento.</div></div>
+  <div class="step"><div class="n">3</div><div class="t"><b>Calcula la probabilidad total de la evidencia.</b></div></div>
+  <div class="step"><div class="n">4</div><div class="t"><b>Aplica Bayes.</b></div></div>
+  <div class="step"><div class="n">5</div><div class="t"><b>Interpreta:</b> ¿qué decisión tomaría la IA?</div></div>
+</section>
+
+<section>
+  <h2>Mini implementación en Python</h2>
+  <pre><code class="language-python">def bayes(prior_a, prob_b_dado_a, prior_no_a, prob_b_dado_no_a):
+    prob_b = (prob_b_dado_a * prior_a) + (prob_b_dado_no_a * prior_no_a)
+    posterior = (prob_b_dado_a * prior_a) / prob_b
+    return posterior
+
+resultado = bayes(
+    prior_a=0.40,
+    prob_b_dado_a=0.70,
+    prior_no_a=0.60,
+    prob_b_dado_no_a=0.10
+)
+
+print(f"Probabilidad posterior: {resultado:.2%}")</code></pre>
+  <p class="muted">Pueden modificar los valores para resolver los ejercicios.</p>
+</section>
+
+<section>
+  <h2>Mini implementación: Naive Bayes</h2>
+  <pre><code class="language-python">def naive_bayes(prior, probabilidades_evidencias):
+    puntaje = prior
+    for p in probabilidades_evidencias:
+        puntaje *= p
+    return puntaje
+
+spam = naive_bayes(0.40, [0.70, 0.60])
+no_spam = naive_bayes(0.60, [0.10, 0.05])
+
+total = spam + no_spam
+print("Puntaje spam:", spam)
+print("Puntaje no spam:", no_spam)
+print("Probabilidad spam:", spam / total)
+print("Clasificación:", "SPAM" if spam > no_spam else "NO SPAM")</code></pre>
+</section>
+
+<section>
+  <h2>Respuestas para revisión</h2>
+  <div class="box redbox">
+    <p><b>Usar solo al final.</b> Primero los equipos deben resolver.</p>
+  </div>
+  <table>
+    <tr><th>Ejercicio</th><th>Resultado aproximado</th></tr>
+    <tr><td>1. Spam con “oferta”</td><td>72.91%</td></tr>
+    <tr><td>2. Riesgo con promedio bajo</td><td>58.62%</td></tr>
+    <tr><td>3. Enfermedad con positivo</td><td>33.33%</td></tr>
+    <tr><td>4. Fraude con urgente + pago</td><td>89.35% fraude</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Rúbrica rápida de actividad</h2>
+  <table>
+    <tr><th>Criterio</th><th>Valor</th></tr>
+    <tr><td>Identificación correcta de datos y evidencias</td><td>25%</td></tr>
+    <tr><td>Uso correcto de fórmula/procedimiento</td><td>30%</td></tr>
+    <tr><td>Resultado numérico correcto</td><td>25%</td></tr>
+    <tr><td>Interpretación de la decisión de IA</td><td>20%</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Cierre</h2>
+  <div class="box bluebox">
+    <p>Bayes permite que una IA cambie su decisión al recibir evidencia nueva.</p>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Probabilidad</h3><p>Mide incertidumbre.</p></div>
+    <div class="card"><h3>Bayes</h3><p>Actualiza creencias.</p></div>
+    <div class="card"><h3>Clasificación</h3><p>Elige la clase más probable.</p></div>
+  </div>
+</section>
+
+<section data-background-gradient="linear-gradient(135deg, #0B2E4A 0%, #143D62 70%, #D89B28 100%)">
+  <h1 style="color:white">Pregunta final</h1>
+  <h2 style="color:white">¿En qué sistema de IA usarías Bayes?</h2>
+  <p style="color:white">Correo, salud, educación, ciberseguridad, videojuegos, recomendadores...</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: true,
+  transition: 'slide',
+  plugins: [ RevealNotes, RevealHighlight ]
+});
+</script>
+</body>
+</html>
